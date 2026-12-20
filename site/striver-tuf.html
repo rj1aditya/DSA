@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Striver TUF | DSA Practice</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Striver TUF navigation">
+        <a class="brand brand-link" href="./index.html"><img src="./assets/dsa-mark.png" alt="" /><div><strong>DSA Practice</strong><span>Striver TUF sheet</span></div></a>
+        <nav class="nav-tabs" aria-label="Views">
+          <button class="nav-tab is-active" data-view="practice" type="button"><span>Practice</span></button>
+          <button class="nav-tab" data-view="topics" type="button"><span>Topic Breakdown</span></button>
+          <button class="nav-tab" data-view="review" type="button"><span>Review</span></button>
+          <button class="nav-tab" data-view="notes" type="button"><span>Notes</span></button>
+          <a class="nav-tab nav-link" href="./index.html"><span>LeetCode Practice</span><small>Open main sheet</small></a>
+        </nav>
+        <section class="mini-panel"><span class="panel-label">Today</span><strong id="todayCount">0</strong><span>completed</span></section>
+      </aside>
+      <main class="workspace">
+        <header class="topbar"><div><p class="eyebrow">Question bank</p><h1>Striver TUF DSA Practice</h1></div><div class="top-actions"><button class="icon-button" id="pickRandom" type="button" title="Pick random question" aria-label="Pick random question">?</button><button class="icon-button" id="resetFilters" type="button" title="Reset filters" aria-label="Reset filters">x</button></div></header>
+        <section class="stats-grid" aria-label="Progress summary"><article class="stat-card"><span>Total</span><strong id="totalQuestions">0</strong></article><article class="stat-card"><span>Done</span><strong id="doneQuestions">0</strong></article><article class="stat-card"><span>Remaining</span><strong id="remainingQuestions">0</strong></article><article class="stat-card accent"><span>Progress</span><strong id="progressPercent">0%</strong></article></section>
+        <section class="controls" aria-label="Filters"><label class="search-box"><span>Search</span><input id="searchInput" type="search" placeholder="Problem, topic, note..." autocomplete="off" /></label><label class="select-box"><span>Topic</span><select id="topicFilter"></select></label><label class="select-box"><span>Source</span><select id="sourceFilter"><option value="all">All sources</option></select></label><label class="select-box"><span>Status</span><select id="statusFilter"><option value="all">All</option><option value="todo">To do</option><option value="done">Done</option><option value="starred">Starred</option></select></label></section>
+        <section class="view is-active" id="practiceView"><div class="practice-layout"><section class="focus-panel" aria-label="Current question"><div class="focus-art"><img src="./assets/dsa-mark.png" alt="" /></div><div class="focus-content"><div class="focus-meta"><span id="focusSource">Source</span><span id="focusTopic">Topic</span></div><a id="focusTitle" href="#" target="_blank" rel="noreferrer">Pick a question</a><p id="focusHint"></p><label class="note-editor"><span>Notes</span><textarea id="focusNotes" rows="7" placeholder="Write your approach, mistakes, edge cases, or revision points..."></textarea></label><div class="focus-actions"><button class="primary-action" id="toggleDone" type="button">Mark done</button><button class="secondary-action" id="toggleStar" type="button">Star</button><a class="secondary-action link-action" id="focusProblem" href="#" target="_blank" rel="noreferrer">Problem</a><a class="secondary-action link-action" id="focusResource" href="#" target="_blank" rel="noreferrer">Solution</a></div></div></section><section class="question-panel" aria-label="Questions"><div class="panel-heading"><h2>Questions</h2><span id="resultCount">0 shown</span></div><div class="question-list" id="questionList"></div></section></div></section>
+        <section class="view" id="topicsView"><div class="panel-heading"><h2>Topic Breakdown</h2><span id="topicCount">0 topics</span></div><div class="topic-grid" id="topicGrid"></div></section>
+        <section class="view" id="reviewView"><div class="panel-heading"><h2>Needs Topic Review</h2><span id="reviewCount">0 rows</span></div><div class="question-list compact" id="reviewList"></div></section>
+        <section class="view notes-view" id="notesView"><div class="panel-heading"><h2>Notes</h2><span id="notesCount">0 notes</span></div><label class="common-note-editor"><span>Common Notes</span><textarea id="commonNotes" rows="8" placeholder="Keep general DSA notes, formulas, patterns, mistakes, or revision points here..."></textarea></label><div class="notes-list" id="notesList"></div></section>
+      </main>
+    </div>
+    <script src="./striver-data.js"></script><script src="./striver-tuf.js"></script>
+  </body>
+</html>

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LRU Cache</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.25.0/themes/prism.min.css"
+    />
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f0f0f0; /* Light gray background color */
+      }
+
+      .header {
+        background-color: #c4a484;
+        color: white;
+        text-align: center;
+        padding: 20px 0;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 20px auto;
+        background-color: #fff; /* White background color for container */
+        padding: 20px;
+        border-radius: 5px; /* Rounded corners */
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); /* Drop shadow */
+      }
+
+      pre {
+        background-color: #f9f9f9; /* Light gray background color for code blocks */
+        padding: 10px; /* Add padding to create space around the code */
+        border-radius: 5px; /* Rounded corners for code blocks */
+        overflow-x: auto; /* Enable horizontal scrolling if needed */
+        margin: 0; /* Remove any default margins */
+      }
+
+      code {
+        font-family: Consolas, Monaco, "Andale Mono", monospace;
+        padding: 0; /* Remove any default padding */
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="header-content">
+        <!-- <h1>Data Structure Algorithm</h1>-->
+        <h2>LRU Cache</h2>
+      </div>
+    </div>
+    <div class="container">
+      <h2>C++ Solution</h2>
+      <div class="codeC">
+        <pre><code class="language-cpp line-numbers">
+// C++ solution code goes here
+class Node
+{
+    public:
+    Node *left;
+    Node *right;
+    int val;
+    int key;
+    Node(int k, int v): val(v), key(k)
+    {
+        left = right = NULL;
+    }
+};
+
+class LRUCache {
+
+int size;
+int cap;
+Node* head;
+Node* tail;
+unordered_map&lt;int, Node*&gt; m;
+public:
+LRUCache(int capacity) {
+    cap = capacity;
+    size = 0;
+    head = tail = nullptr;
+}
+void insert_node(Node* ptr)
+{
+    if(head == nullptr)
+        head = tail = ptr;
+    else
+    {
+        tail-&gt;right = ptr;
+        ptr-&gt;left = tail;
+        tail = ptr;
+    }
+}
+
+void delete_node(Node* ptr)
+{
+    if(ptr-&gt;left == NULL)
+        head = head-&gt;right;
+    else
+        ptr-&gt;left-&gt;right = ptr-&gt;right;
+    
+    if(ptr-&gt;right == NULL)
+        tail = tail-&gt;left;
+    else
+        ptr-&gt;right-&gt;left = ptr-&gt;left;
+    
+    ptr-&gt;right = ptr-&gt;left = nullptr;
+}
+
+
+int get(int key) {
+    if(m.find(key) == m.end())
+        return -1;
+    
+    Node* ans = m[key];
+    
+    delete_node(ans);
+    insert_node(ans);
+
+    return ans-&gt;val;
+    
+}
+
+void put(int key, int value) {
+    if(m.find(key) == m.end())
+    {
+        Node* newN = new Node(key, value);
+        
+        if(size == cap)
+        {
+            m.erase(head-&gt;key);
+            delete_node(head);
+            insert_node(newN);
+        }
+        else
+        {
+            size++;
+            insert_node(newN);
+        }
+        m[key] = newN;
+    }
+    else
+    {
+        Node *temp = m[key];
+        temp-&gt;val = value;
+        delete_node(temp);
+        insert_node(temp);
+    }
+}
+};
+
+/**
+* Your LRUCache object will be instantiated and called as such:
+* LRUCache* obj = new LRUCache(capacity);
+* int param_1 = obj-&gt;get(key);
+* obj-&gt;put(key,value);
+*/
+
+#include &ltlist&gt
+#include &ltunordered_map&gt
+using namespace std;
+
+template&lttypename Key, typename Value&gt
+class LRUCache {
+    int capacity;
+
+    // Most recently used at front
+    list&ltpair&ltKey, Value&gt&gt dll;
+
+    // key -&gt iterator into list
+    unordered_map&ltKey, typename list&ltpair&ltKey, Value&gt&gt::iterator&gt cache;
+
+public:
+    LRUCache(int cap) : capacity(cap) {}
+
+    Value get(const Key& key) {
+        auto it = cache.find(key);
+        if (it == cache.end())
+            throw out_of_range("Key not found");
+
+        // Move accessed node to front (MRU)
+        dll.splice(dll.begin(), dll, it-&gtsecond);
+
+        //dll.splice(destination_position, source_list, element_iterator);
+        //dll.splice(
+          //dll.begin(),   // where to move the node
+          //dll,           // source list (same list)
+          //it->second     // iterator to the node to move  //
+        return it-&gtsecond-&gtsecond;
+    }
+
+    void put(const Key& key, const Value& value) {
+        auto it = cache.find(key);
+
+        if (it != cache.end()) {
+            // Update value and move to front
+            it-&gtsecond-&gtsecond = value;
+            dll.splice(dll.begin(), dll, it-&gtsecond);
+            return;
+        }
+
+        // Evict LRU if capacity exceeded
+        if (cache.size() == capacity) {
+            auto lru = dll.back();
+            cache.erase(lru.first);
+            dll.pop_back();
+        }
+
+        // Insert new node at front
+        dll.emplace_front(key, value);
+        cache[key] = dll.begin();
+    }
+};
+
+int main() {
+    try {
+        cout &lt&lt "---- Integer LRU Cache ----\n";
+        LRUCache&ltint, int&gt cache(2);
+
+        cache.put(1, 10);
+        cache.put(2, 20);
+        cache.display();
+
+        cout &lt&lt "Get 1: " &lt&lt cache.get(1) &lt&lt endl;
+        cache.display();
+
+        cache.put(3, 30);   // evicts key 2
+        cache.display();
+
+        // cache.get(2);    // would throw exception
+
+        cout &lt&lt "\n---- String LRU Cache ----\n";
+        LRUCache&ltstring, string&gt strCache(2);
+
+        strCache.put("A", "Apple");
+        strCache.put("B", "Banana");
+        strCache.display();
+
+        cout &lt&lt "Get A: " &lt&lt strCache.get("A") &lt&lt endl;
+        strCache.display();
+
+        strCache.put("C", "Cherry"); // evicts "B"
+        strCache.display();
+
+    } catch (const exception& e) {
+        cout &lt&lt "Exception: " &lt&lt e.what() &lt&lt endl;
+    }
+
+    return 0;
+}
+
+
+//HERE ARE THE NOTES WHEY WE USE list<pair<int,int>>::iterator 
+
+1️⃣ What is an Iterator (simple definition)
+
+An iterator is an object that:
+	•	Points to an element inside a container
+	•	Allows traversal (like a pointer)
+
+Example:
+
+vector&ltint&gt v = {1,2,3};
+vector&ltint&gt::iterator it = v.begin();
+
+Think of it as:
+
+int* ptr;
+
+
+⸻
+
+2️⃣ Why LRU needs iterators
+
+In LRU using list:
+	•	We store (key, value) in a list
+	•	We need O(1) delete
+	•	list::erase(iterator) is O(1)
+
+So we store iterators in the map:
+
+unordered_map&ltKey, list&ltpair&ltKey, Value&gt&gt::iterator&gt cache;
+
+Meaning:
+
+“Given a key, jump directly to its node in the list.”
+
+⸻
+
+3️⃣ Understanding this scary line 👇
+
+unordered_map&ltKey, typename list&ltpair&ltKey, Value&gt&gt::iterator&gt cache;
+
+Break it step-by-step:
+
+Part	Meaning
+list&ltpair&ltKey, Value&gt&gt	Doubly linked list of (key, value)
+::iterator	Iterator type of that list
+unordered_map&ltKey, iterator&gt	Map key → list position
+
+So value in map is an iterator.
+
+⸻
+
+4️⃣ Why is typename needed here?
+
+❌ Without typename (compiler error)
+
+list&ltpair&ltKey, Value&gt&gt::iterator
+
+Why?
+	•	Key and Value are template parameters
+	•	Compiler does NOT know if iterator is:
+	•	a type ❓
+	•	or a static variable ❓
+
+So C++ says:
+
+“Bro, tell me clearly.”
+
+⸻
+
+5️⃣ What does typename do?
+
+👉 It tells the compiler:
+
+“This is a TYPE, not a value.”
+
+✅ Correct usage
+
+typename list&ltpair&ltKey, Value&gt&gt::iterator
+
+
+⸻
+
+6️⃣ When is typename REQUIRED?
+
+Rule (important for interviews):
+
+Use typename when referring to a nested type inside a template-dependent type.
+
+Examples:
+
+typename T::iterator
+typename vector&ltT&gt::iterator
+typename list&ltpair&ltK, V&gt&gt::iterator
+
+
+⸻
+
+7️⃣ When is typename NOT required?
+
+If everything is concrete / known at compile time.
+
+Example:
+
+list&ltpair&ltint,int&gt&gt::iterator it;   // ✅ no typename
+
+Why?
+	•	int is known
+	•	pair&ltint,int&gt is known
+	•	Compiler already knows iterator is a type
+
+⸻
+
+8️⃣ One-line mental shortcut 🧠
+
+If you see template parameters on the left of ::, add typename.
+
+✔️ typename T::X
+✔️ typename Container&ltT&gt::iterator
+❌ typename vector&ltint&gt::iterator (not needed)
+
+⸻
+
+9️⃣ LRU example (final clarity)
+
+template&lttypename Key, typename Value&gt
+class LRUCache {
+    list&ltpair&ltKey, Value&gt&gt dll;
+
+    unordered_map&lt
+        Key,
+        typename list&ltpair&ltKey, Value&gt&gt::iterator
+    &gt cache;
+};
+
+Meaning:
+	•	dll stores data
+	•	cache[key] points directly to that node in dll
+</int>
+        </code></pre>
+        <!-- <img
+          src="images/"
+          alt="xyzabc"
+          width="700"
+          height="450"
+          style="display: block; margin: 0 auto"
+        /> -->
+      </div>
+
+      <h2>Java Solution</h2>
+      <div class="codeC">
+        <pre><code class="language-java line-numbers">
+            // Java solution code goes here
+        </code></pre>
+      </div>
+
+      <h2>Python Solution</h2>
+      <div class="codeC">
+        <pre><code class="language-python line-numbers">
+        # Python solution code goes here
+        </code></pre>
+      </div>
+    </div>
+  </body>
+</html>

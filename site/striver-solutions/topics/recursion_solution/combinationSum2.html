@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Combination Sum2</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.25.0/themes/prism.min.css"
+    />
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f0f0f0; /* Light gray background color */
+      }
+
+      .header {
+        background-color: #c89666;
+        color: white;
+        text-align: center;
+        padding: 20px 0;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 20px auto;
+        background-color: #fff; /* White background color for container */
+        padding: 20px;
+        border-radius: 5px; /* Rounded corners */
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); /* Drop shadow */
+      }
+
+      pre {
+        background-color: #f9f9f9; /* Light gray background color for code blocks */
+        padding: 10px; /* Add padding to create space around the code */
+        border-radius: 5px; /* Rounded corners for code blocks */
+        overflow-x: auto; /* Enable horizontal scrolling if needed */
+        margin: 0; /* Remove any default margins */
+      }
+
+      code {
+        font-family: Consolas, Monaco, "Andale Mono", monospace;
+        padding: 0; /* Remove any default padding */
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="header-content">
+        <!-- <h1>Data Structure Algorithm</h1>-->
+        <h2>Combination Sum2</h2>
+      </div>
+    </div>
+    <div class="container">
+      <h2>C++ Solution</h2>
+      <div class="codeC">
+        <pre><code class="language-cpp line-numbers">
+// C++ solution code goes here
+void fun(vector<int> &arr, vector<int> &ds, int target, int indx)
+{
+    if(target == 0)
+    {
+        ans.push_back(ds);
+        return;
+    }
+    for(int i = indx; i < arr.size(); i++)
+    {
+        if(i > indx && arr[i] == arr[i-1])
+            continue;
+        if( arr[i] <= target)
+        {
+            ds.push_back(arr[i]);
+            fun(arr, ds, target-arr[i], i+1);
+            ds.pop_back();
+        }
+    }
+}
+
+class Solution:
+    def combinationSum2(self, candidates: List[int], target: int) -> List[List[int]]:
+        candidates.sort()
+        ans = []
+        temp = []
+        def func(indx, sum):
+            if sum == target:
+                ans.append(temp[:])
+                return
+            
+            if indx >= len(candidates):
+                return
+            
+            for i in range(indx, len(candidates)):
+                if i > indx and candidates[i] == candidates[i-1]:
+                    continue
+                
+                if sum+candidates[i] <= target:
+                    temp.append(candidates[i])
+                    func(i+1, sum+candidates[i])
+                    temp.pop()
+        
+        func(0, 0)
+        return ans
+
+Perfect 👍 Here’s a crisp set of short notes for your revision:
+
+⸻
+
+📝 Python For Loop & Sorting – Quick Notes
+
+🔹 For loop from 1 to n
+  •	In Python, range(start, end) → goes from start (inclusive) to end (exclusive).
+
+for i in range(1, n+1):   # run from 1 to n
+    print(i)
+
+👉 Add +1 because range stops before the end value.
+
+⸻
+
+🔹 Sorting a list
+
+1. In-place sort
+
+nums = [10, 1, 2, 7, 6, 1, 5]
+nums.sort()  
+print(nums)   # [1, 1, 2, 5, 6, 7, 10]
+
+2. Sorted copy
+
+nums = [10, 1, 2, 7, 6, 1, 5]
+sorted_nums = sorted(nums)  
+print(sorted_nums)   # [1, 1, 2, 5, 6, 7, 10]
+print(nums)          # original unchanged
+
+3. Descending order
+
+nums.sort(reverse=True)
+# OR
+sorted(nums, reverse=True)
+
+4. Custom key
+
+nums = [-3, 1, -7, 4, -2]
+nums.sort(key=abs)   # sort by absolute value
+print(nums)          # [1, -2, -3, 4, -7]
+
+
+⸻
+
+✅ Summary:
+  •	for i in range(1, n+1) → loop from 1 to n.
+  •	list.sort() → in-place sort.
+  •	sorted(list) → returns new sorted list.
+  •	Use reverse=True for descending.
+  •	Use key=... for custom sort rules.
+
+⸻
+        </code></pre>
+      </div>
+
+      <h2>Java Solution</h2>
+      <div class="codeC">
+        <pre><code class="language-java line-numbers">
+            // Java solution code goes here
+        </code></pre>
+      </div>
+
+      <h2>Python Solution</h2>
+      <div class="codeC">
+        <pre><code class="language-python line-numbers">
+        # Python solution code goes here
+        </code></pre>
+      </div>
+    </div>
+  </body>
+</html>

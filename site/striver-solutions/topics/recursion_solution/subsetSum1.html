@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Subset Sum 1</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.25.0/themes/prism.min.css"
+    />
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f0f0f0;
+      }
+      .header {
+        background-color: #c89666;
+        color: white;
+        text-align: center;
+        padding: 20px 0;
+      }
+      .container {
+        max-width: 800px;
+        margin: 20px auto;
+        background-color: #fff;
+        padding: 20px;
+        border-radius: 5px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      }
+      pre {
+        background-color: #f9f9f9;
+        padding: 10px;
+        border-radius: 5px;
+        overflow-x: auto;
+        margin: 0;
+      }
+      code {
+        font-family: Consolas, Monaco, "Andale Mono", monospace;
+        padding: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="header-content">
+        <h2>Subset Sum1</h2>
+      </div>
+    </div>
+    <div class="container">
+      <h2>C++ Solution</h2>
+      <div class="codeC">
+        <pre><code class="language-cpp line-numbers">
+// C++ solution code goes here
+class Solution
+{
+    bool isSubSetSum(vector&lt;int&gt;& arr, int sum, vector&lt;vector&lt;int&gt;&gt;& dp, int ind)
+    {
+        if(ind == arr.size())
+            return false;
+
+        if (sum == 0 || sum == arr[ind])
+            return true;
+
+        if (dp[ind][sum] != -1)
+            return dp[ind][sum];
+
+        if(sum &gt;= arr[ind])
+            if (isSubSetSum(arr, sum-arr[ind], dp, ind + 1) == true)
+                return true;
+
+        if (isSubSetSum(arr, sum, dp, ind+1) == true)
+            return true;
+        
+        return dp[ind][sum] = false;
+    }
+public:
+    bool isSubsetSum(vector&lt;int&gt;arr, int sum){
+        // code here
+        vector&lt;vector&lt;int&gt;&gt; dp(arr.size(), vector&lt;int&gt;(sum+1, -1) );
+        return isSubSetSum(arr, sum, dp, 0);
+    }
+};
+
+class Solution:
+    def isSubsetSum (self, arr, sum):
+        # code here 
+        rows, cols = len(arr), sum+1
+        dp = [[-1 for _ in range(cols)] for _ in range(rows)]
+        
+        def func(indx, total):
+            if total == sum:
+                return True
+            if indx >= len(arr):
+                return False
+            
+            if dp[indx][total] != -1:
+                return dp[indx][total]
+            
+            if total+arr[indx] <= sum:
+                if func(indx+1, total+arr[indx]) == True:
+                    return True
+            
+            if func(indx+1, total) == True:
+                return True
+            
+            dp[indx][total] = False
+            return dp[indx][total]
+        
+        return func(0, 0)
+            
+            
+        
+  Here’s a crisp note you can use for revision
+  ⸻
+  
+  📝 Python – Creating a 2D Blank List with Size & Initialization
+  
+  🔹 Correct Way (List Comprehension)
+  
+  rows, cols = 3, 4
+  matrix = [[-1 for _ in range(cols)] for _ in range(rows)]
+  print(matrix)
+  
+  ✅ Output:
+  
+  [[-1, -1, -1, -1],
+   [-1, -1, -1, -1],
+   [-1, -1, -1, -1]]
+  
+    •	Each row is independent.
+    •	Safe for updates (matrix[0][0] = 5 won’t affect other rows).
+  
+  ⸻
+  
+  🔹 Wrong Way (shallow copy issue)
+  
+  matrix = [[-1] * cols] * rows   # ❌ don’t use
+  
+      </code></pre>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Serialize and De-serialize Binary Tree</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.25.0/themes/prism.min.css"
+    />
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f0f0f0; /* Light gray background color */
+      }
+
+      .header {
+        background-color: #008000;
+        color: white;
+        text-align: center;
+        padding: 20px 0;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 20px auto;
+        background-color: #fff; /* White background color for container */
+        padding: 20px;
+        border-radius: 5px; /* Rounded corners */
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); /* Drop shadow */
+      }
+
+      pre {
+        background-color: #f9f9f9; /* Light gray background color for code blocks */
+        padding: 10px; /* Add padding to create space around the code */
+        border-radius: 5px; /* Rounded corners for code blocks */
+        overflow-x: auto; /* Enable horizontal scrolling if needed */
+        margin: 0; /* Remove any default margins */
+      }
+
+      code {
+        font-family: Consolas, Monaco, "Andale Mono", monospace;
+        padding: 0; /* Remove any default padding */
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="header-content">
+        <!-- <h1>Data Structure Algorithm</h1>-->
+        <h2>Serialize and De-serialize Binary Tree</h2>
+      </div>
+    </div>
+    <div class="container">
+      <h2>C++ Solution</h2>
+      <div class="codeC">
+        <pre><code class="language-cpp line-numbers">
+// C++ solution code goes here
+/**
+ * Definition for a binary tree node.
+ * struct TreeNode {
+ *     int val;
+ *     TreeNode *left;
+ *     TreeNode *right;
+ *     TreeNode(int x) : val(x), left(NULL), right(NULL) {}
+ * };
+ */
+ #include&lt;sstream&gt;
+class Codec {
+public:
+    // Encodes a tree to a single string.
+    string serialize(TreeNode* root) {
+        if(!root)
+            return "";
+        string str;
+
+        queue&lt;TreeNode*&gt; q;
+        q.push(root);
+
+        while(!q.empty())
+        {
+            TreeNode* tmp = q.front();
+            q.pop();
+
+            if(tmp == nullptr)
+            {
+                str = str + "#,";
+            }
+            else
+                str = str + to_string(tmp-&gt;val) + ',';
+
+            if(tmp != nullptr)
+            {
+                q.push(tmp-&gt;left);
+                q.push(tmp-&gt;right);
+            }
+        }
+        cout &lt;&lt;str;
+        return str;
+    }
+
+    // Decodes your encoded data to tree.
+    TreeNode* deserialize(string data) {
+        if(data.size() == 0)
+            return nullptr;
+
+        stringstream ss(data);
+
+        string str;
+        getline(ss, str, ',');
+
+        TreeNode* root = new TreeNode(stoi(str));
+        queue&lt;TreeNode*&gt; q;
+        q.push(root);
+
+        while(!q.empty())
+        {
+            TreeNode* tmp = q.front();
+            q.pop();
+
+            getline(ss, str, ',');
+
+            if(str == "#")
+            {
+                tmp-&gt;left = nullptr;
+            }
+            else
+            {
+                TreeNode* left = new TreeNode(stoi(str));
+                tmp-&gt;left = left;
+                q.push(left);
+            }
+
+            getline(ss, str, ',');
+
+            if(str == "#")
+            {
+                tmp-&gt;right = nullptr;
+            }
+            else
+            {
+                TreeNode* right = new TreeNode(stoi(str));
+                tmp-&gt;right = right;
+                q.push(right);
+            }
+        }
+        return root;
+    }
+};
+
+// Your Codec object will be instantiated and called as such:
+// Codec ser, deser;
+// TreeNode* ans = deser.deserialize(ser.serialize(root));
+        </code></pre>
+        <!-- <img
+          src="images/"
+          alt="Longest Common Subsequence Image"
+          width="700"
+          height="450"
+          style="display: block; margin: 0 auto"
+        /> -->
+      </div>
+
+      <h2>Java Solution</h2>
+      <div class="codeC">
+        <pre><code class="language-java line-numbers">
+            // Java solution code goes here
+        </code></pre>
+      </div>
+
+      <h2>Python Solution</h2>
+      <div class="codeC">
+        <pre><code class="language-python line-numbers">
+        # Python solution code goes here
+        </code></pre>
+      </div>
+    </div>
+  </body>
+</html>

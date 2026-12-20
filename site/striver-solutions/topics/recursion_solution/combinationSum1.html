@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Combination Sum1</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.25.0/themes/prism.min.css"
+    />
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f0f0f0; /* Light gray background color */
+      }
+
+      .header {
+        background-color: #c89666;
+        color: white;
+        text-align: center;
+        padding: 20px 0;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 20px auto;
+        background-color: #fff; /* White background color for container */
+        padding: 20px;
+        border-radius: 5px; /* Rounded corners */
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); /* Drop shadow */
+      }
+
+      pre {
+        background-color: #f9f9f9; /* Light gray background color for code blocks */
+        padding: 10px; /* Add padding to create space around the code */
+        border-radius: 5px; /* Rounded corners for code blocks */
+        overflow-x: auto; /* Enable horizontal scrolling if needed */
+        margin: 0; /* Remove any default margins */
+      }
+
+      code {
+        font-family: Consolas, Monaco, "Andale Mono", monospace;
+        padding: 0; /* Remove any default padding */
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="header-content">
+        <!-- <h1>Data Structure Algorithm</h1>-->
+        <h2>Combination Sum1</h2>
+      </div>
+    </div>
+    <div class="container">
+      <h2>C++ Solution</h2>
+      <div class="codeC">
+        <pre><code class="language-cpp line-numbers">
+// C++ solution code goes here
+void fun(vector<int>& candidates, vector<int>& ds, int target, int idx, int sum)
+{
+    if(sum == target)
+    {
+        ans.push_back(ds);
+        return;
+    }
+    if(idx == candidates.size())
+    {
+        return;
+    }
+    if(sum+candidates[idx] <= target)
+    {
+        ds.push_back(candidates[idx]);
+        fun(candidates, ds, target, idx, sum+candidates[idx]);
+        ds.pop_back();
+    }
+    fun(candidates, ds, target, idx+1, sum);
+
+}
+
+class Solution:
+
+    def combinationSum(self, candidates: List[int], target: int) -> List[List[int]]:
+        ans = []
+        temp = []
+        def func(indx, sum):
+            if sum > target:
+                return
+            
+            if indx >= len(candidates):
+                if sum == target:
+                    ans.append(temp[:])
+                
+                return
+            
+            temp.append(candidates[indx])
+            func(indx, sum+candidates[indx])
+            temp.pop()
+            func(indx+1, sum)
+        
+        func(0,0)
+        return ans
+            
+Got it 👍 Here’s a short and crisp Python notes on list, 
+exactly for quick revision (1D + 2D + len()):
+
+⸻
+
+📝 Python List – Quick Notes
+
+🔹 What is a list?
+  •	A list in Python is a dynamic array (can grow/shrink).
+  •	Can hold mixed types (int, str, float, etc).
+  •	Defined with square brackets [].
+
+nums = [1, 2, 3, 4]   # 1D list
+matrix = [[1,2], [3,4], [5,6]]  # 2D list
+
+
+⸻
+
+🔹 Adding elements in 1D list
+
+nums = [1, 2, 3]
+
+nums.append(4)         # ➝ [1, 2, 3, 4]   (adds at end)
+nums.insert(1, 10)     # ➝ [1, 10, 2, 3, 4] (adds at index)
+nums.extend([5, 6])    # ➝ [1, 10, 2, 3, 4, 5, 6] (adds multiple)
+
+
+⸻
+
+🔹 Adding elements in 2D list
+
+matrix = [[1, 2], [3, 4]]
+
+matrix.append([5, 6])       # add new row ➝ [[1,2], [3,4], [5,6]]
+matrix[0].append(9)         # add element to row 0 ➝ [[1,2,9], [3,4], [5,6]]
+
+
+⸻
+
+🔹 len() function
+  •	Returns the number of elements in a list.
+
+nums = [1, 2, 3, 4]
+print(len(nums))     # 4
+
+matrix = [[1,2], [3,4], [5,6]]
+print(len(matrix))   # 3 (rows)
+print(len(matrix[0]))# 2 (columns in row 0)
+
+
+⸻
+
+✅ Summary:
+  •	append(x) → add single element (end).
+  •	insert(i, x) → add at index i.
+  •	extend([...]) → add multiple elements.
+  •	matrix.append([...]) → add row in 2D.
+  •	matrix[i].append(x) → add element in row i.
+  •	len(list) → length (# of elements).
+  •	pop() → to remove the last inserted element.
+⸻
+
+Here’s a short note on ans.append(temp[:]) 👇
+
+⸻
+
+📝 Why ans.append(temp[:]) in Python Backtracking?
+
+🔹 Problem
+	•	ans.append(temp) stores a reference to the list temp.
+	•	If temp changes later (like in recursion/backtracking), 
+  the stored list inside ans also changes → wrong results.
+
+⸻
+
+🔹 Solution
+	•	ans.append(temp[:]) uses slice notation [:] to make a copy of the list.
+	•	So changes to temp won’t affect the already saved combination.
+
+⸻
+
+🔹 Example
+
+ans = []
+temp = [1, 2]
+
+ans.append(temp)     # append reference
+temp.append(3)
+print(ans)           # [[1, 2, 3]] ❌ changed
+
+ans = []
+temp = [1, 2]
+
+ans.append(temp[:])  # append copy
+temp.append(3)
+print(ans)           # [[1, 2]] ✅ safe
+
+
+⸻
+
+🔹 Other ways to copy a list
+	•	temp[:]
+	•	temp.copy()
+	•	list(temp)
+
+All three create a shallow copy.
+
+⸻
+
+✅ Summary:
+Use ans.append(temp[:]) in backtracking to store a snapshot copy of temp at that moment, not just a reference.
+
+⸻
+        </code></pre>
+      </div>
+
+      <h2>Java Solution</h2>
+      <div class="codeC">
+        <pre><code class="language-java line-numbers">
+            // Java solution code goes here
+        </code></pre>
+      </div>
+
+      <h2>Python Solution</h2>
+      <div class="codeC">
+        <pre><code class="language-python line-numbers">
+        # Python solution code goes here
+        </code></pre>
+      </div>
+    </div>
+  </body>
+</html>
