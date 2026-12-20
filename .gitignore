@@ -1,0 +1,6 @@
+.idea/
+.vscode/
+*.dSYM/
+a.out
+.DS_Store
+node_modules
