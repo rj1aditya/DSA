@@ -425,80 +425,87 @@
           localStorage.setItem(CL_KEY, JSON.stringify([...doneSet]));
         }
 
-        function renderChecklist() {
-          const total = TOPICS.length;
-          const done = doneSet.size;
-          const left = total - done;
-          const pct = Math.round((done / total) * 100);
+function renderChecklist() {
+  const total = TOPICS.length;
+  const done = doneSet.size;
+  const left = total - done;
 
-          const totalStriver = TOPICS.reduce((acc, t) => acc + t.striver, 0);
-          const totalLC = TOPICS.reduce((acc, t) => acc + t.lc, 0);
+  const totalStriver = TOPICS.reduce((acc, t) => acc + t.striver, 0);
+  const totalLC = TOPICS.reduce((acc, t) => acc + t.lc, 0);
+  const totalAllQ = totalStriver + totalLC;
 
-          document.getElementById("clHeaderCount").textContent =
-            `${total} topics · Striver: ${totalStriver} · LC: ${totalLC}`;
-          document.getElementById("clTotal").textContent = total;
-          document.getElementById("clDone").textContent = done;
-          document.getElementById("clLeft").textContent = left;
-          document.getElementById("clPercent").textContent = `${pct}%`;
-          document.getElementById("clProgressBar").style.width = `${pct}%`;
+  const doneAllQ = TOPICS.reduce((acc, t) => {
+    return doneSet.has(t.name) ? acc + t.striver + t.lc : acc;
+  }, 0);
 
-          const nextTopic = TOPICS.find((t) => !doneSet.has(t.name));
-          const upNextName = document.getElementById("clUpNextName");
-          const markNextBtn = document.getElementById("clMarkNextBtn");
-          if (nextTopic) {
-            const totalQ = nextTopic.striver + nextTopic.lc;
-            upNextName.textContent = `${nextTopic.name} (${totalQ} Qs)`;
-            markNextBtn.style.display = "inline-flex";
-            markNextBtn.onclick = () => {
-              doneSet.add(nextTopic.name);
-              save();
-              renderChecklist();
-            };
-          } else {
-            upNextName.textContent = "All topics completed!";
-            markNextBtn.style.display = "none";
-          }
+  const pct = totalAllQ > 0 ? Math.round((doneAllQ / totalAllQ) * 100) : 0;
 
-          const grid = document.getElementById("clGrid");
-          grid.innerHTML = "";
+  document.getElementById("clHeaderCount").textContent =
+    `${total} topics · Striver: ${totalStriver} · LC: ${totalLC} (${doneAllQ}/${totalAllQ} Qs)`;
+  document.getElementById("clTotal").textContent = total;
+  document.getElementById("clDone").textContent = done;
+  document.getElementById("clLeft").textContent = left;
+  document.getElementById("clPercent").textContent = `${pct}%`;
+  document.getElementById("clProgressBar").style.width = `${pct}%`;
 
-          TOPICS.filter((topic) => {
-            if (filter === "todo") return !doneSet.has(topic.name);
-            if (filter === "done") return doneSet.has(topic.name);
-            return true;
-          }).forEach((topic) => {
-            const label = document.createElement("label");
-            label.className = "cl-card" + (doneSet.has(topic.name) ? " is-done" : "");
+  const nextTopic = TOPICS.find((t) => !doneSet.has(t.name));
+  const upNextName = document.getElementById("clUpNextName");
+  const markNextBtn = document.getElementById("clMarkNextBtn");
+  if (nextTopic) {
+    const totalQ = nextTopic.striver + nextTopic.lc;
+    upNextName.textContent = `${nextTopic.name} (${totalQ} Qs)`;
+    markNextBtn.style.display = "inline-flex";
+    markNextBtn.onclick = () => {
+      doneSet.add(nextTopic.name);
+      save();
+      renderChecklist();
+    };
+  } else {
+    upNextName.textContent = "All topics completed!";
+    markNextBtn.style.display = "none";
+  }
 
-            const cb = document.createElement("input");
-            cb.type = "checkbox";
-            cb.checked = doneSet.has(topic.name);
-            cb.addEventListener("change", () => {
-              cb.checked ? doneSet.add(topic.name) : doneSet.delete(topic.name);
-              save();
-              renderChecklist();
-            });
+  const grid = document.getElementById("clGrid");
+  grid.innerHTML = "";
 
-            const body = document.createElement("div");
-            body.className = "cl-card-body";
+  TOPICS.filter((topic) => {
+    if (filter === "todo") return !doneSet.has(topic.name);
+    if (filter === "done") return doneSet.has(topic.name);
+    return true;
+  }).forEach((topic) => {
+    const label = document.createElement("label");
+    label.className = "cl-card" + (doneSet.has(topic.name) ? " is-done" : "");
 
-            const title = document.createElement("span");
-            title.className = "cl-topic-name";
-            title.textContent = topic.name;
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = doneSet.has(topic.name);
+    cb.addEventListener("change", () => {
+      cb.checked ? doneSet.add(topic.name) : doneSet.delete(topic.name);
+      save();
+      renderChecklist();
+    });
 
-            const badges = document.createElement("div");
-            badges.className = "cl-badges";
-            badges.innerHTML = `
-              <span class="cl-badge striver">Striver: ${topic.striver}</span>
-              <span class="cl-badge lc">LC: ${topic.lc}</span>
-              <span class="cl-badge total">Total: ${topic.striver + topic.lc}</span>
-            `;
+    const body = document.createElement("div");
+    body.className = "cl-card-body";
 
-            body.append(title, badges);
-            label.append(cb, body);
-            grid.append(label);
-          });
-        }
+    const title = document.createElement("span");
+    title.className = "cl-topic-name";
+    title.textContent = topic.name;
+
+    const badges = document.createElement("div");
+    badges.className = "cl-badges";
+    badges.innerHTML = `
+      <span class="cl-badge striver">Striver: ${topic.striver}</span>
+      <span class="cl-badge lc">LC: ${topic.lc}</span>
+      <span class="cl-badge total">Total: ${topic.striver + topic.lc}</span>
+    `;
+
+    body.append(title, badges);
+    label.append(cb, body);
+    grid.append(label);
+  });
+}
+
 
         allTabs.forEach((tab) => {
           tab.addEventListener("click", () => {
