@@ -54,6 +54,20 @@ const els = {
 };
 
 const questions = window.DSA_QUESTIONS || [];
+
+// Topic-wise sequence number (1, 2, 3 ... restarts for every topic)
+const topicNumber = new Map();
+const topicCounter = {};
+questions.forEach((question) => {
+  topicCounter[question.primaryTopic] = (topicCounter[question.primaryTopic] || 0) + 1;
+  topicNumber.set(question.id, topicCounter[question.primaryTopic]);
+});
+
+// Title without the LeetCode number, with our own topic-wise number in front
+function displayTitle(question) {
+  const clean = String(question.problem || "").replace(/^\s*\d+\s*[.:)-]\s*|^\s*\d+\s+/, "");
+  return `${topicNumber.get(question.id)}. ${clean}`;
+}
 const todayKey = new Date().toISOString().slice(0, 10);
 
 function loadState() {
@@ -198,7 +212,7 @@ function createQuestionRow(question) {
 
   const title = document.createElement("a");
   title.className = "question-title";
-  title.textContent = question.problem;
+  title.textContent = displayTitle(question);
   title.href = question.problemLink || "#";
   title.target = "_blank";
   title.rel = "noreferrer";
@@ -206,7 +220,7 @@ function createQuestionRow(question) {
 
   const sub = document.createElement("span");
   sub.className = "question-sub";
-  sub.innerHTML = `<span>${questionLabel(question)}</span><span>${question.primaryTopic}</span><span>${question.sourceSheet}</span>`;
+  sub.innerHTML = `<span>${question.primaryTopic}</span><span>${question.sourceSheet}</span>`;
 
   main.append(title, sub);
   sub.addEventListener("click", () => selectQuestion(question.id));
@@ -259,7 +273,7 @@ function renderFocus() {
 
   els.focusSource.textContent = selected.sourceSheet;
   els.focusTopic.textContent = selected.primaryTopic;
-  els.focusTitle.textContent = selected.problem;
+  els.focusTitle.textContent = displayTitle(selected);
   els.focusTitle.href = selected.problemLink || "#";
   els.focusHint.textContent = selected.hint || selected.notes || "No hint added yet.";
   els.toggleDone.textContent = state.done.has(selected.id) ? "Mark todo" : "Mark done";
@@ -336,7 +350,7 @@ function renderNotes() {
     const header = document.createElement("button");
     header.type = "button";
     header.className = "note-card-title";
-    header.textContent = question.problem;
+    header.textContent = displayTitle(question);
     header.addEventListener("click", () => {
       selectQuestion(question.id);
       switchView("practice");
