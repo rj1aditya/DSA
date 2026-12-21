@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA Topic Tracker</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    /* Custom checkbox transition */
+    .topic-checkbox:checked + .checkbox-ui {
+      background-color: #10b981;
+      border-color: #10b981;
+    }
+    .topic-checkbox:checked + .checkbox-ui svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .topic-checkbox:focus-visible + .checkbox-ui {
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    }
+    .checkbox-ui svg {
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Main Container -->
+  <div class="max-w-3xl mx-auto px-4 py-8 sm:py-12">
+
+    <!-- Header -->
+    <header class="mb-6 sm:mb-8">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">DSA Topic Tracker</h1>
+          <p class="text-sm text-slate-500 mt-1">Consolidated master checklist from your Striver TUF &amp; practice sheets</p>
+        </div>
+        <span id="headerBadge" class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+          0% Done
+        </span>
+      </div>
+    </header>
+
+    <!-- Summary Dashboard Card -->
+    <section aria-label="Progress Summary" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 mb-6">
+      <!-- Stats Row -->
+      <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-5">
+        <div class="bg-slate-50 rounded-xl p-3 sm:p-4 border border-slate-100">
+          <div class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total</div>
+          <div id="statTotal" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">25</div>
+        </div>
+        <div class="bg-emerald-50/70 rounded-xl p-3 sm:p-4 border border-emerald-100">
+          <div class="text-xs font-medium text-emerald-700 uppercase tracking-wider">Completed</div>
+          <div id="statDone" class="text-xl sm:text-2xl font-bold text-emerald-700 mt-1">0</div>
+        </div>
+        <div class="bg-slate-50 rounded-xl p-3 sm:p-4 border border-slate-100">
+          <div class="text-xs font-medium text-slate-500 uppercase tracking-wider">Remaining</div>
+          <div id="statRemaining" class="text-xl sm:text-2xl font-bold text-slate-700 mt-1">25</div>
+        </div>
+      </div>
+
+      <!-- Overall Progress Bar -->
+      <div class="mb-5">
+        <div class="flex items-center justify-between text-xs font-medium mb-2">
+          <span class="text-slate-600">Overall Progress</span>
+          <span id="progressText" class="text-emerald-700 font-semibold">0%</span>
+        </div>
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300 ease-out" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Up Next Highlight -->
+      <div id="upNextCard" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900 text-white rounded-xl p-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="flex-shrink-0 w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Up Next</div>
+            <div id="upNextTitle" class="text-sm sm:text-base font-semibold truncate">Dynamic Programming (DP)</div>
+          </div>
+        </div>
+        <button id="markUpNextBtn" type="button" class="flex-shrink-0 inline-flex items-center justify-center px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 transition cursor-pointer">
+          Mark Done
+        </button>
+      </div>
+    </section>
+
+    <!-- Controls & Filter Bar -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+      <div class="inline-flex bg-white p-1 rounded-xl border border-slate-200 shadow-xs w-full sm:w-auto" role="group" aria-label="Filter topics">
+        <button data-filter="all" type="button" class="filter-btn flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-sm font-medium transition cursor-pointer">All</button>
+        <button data-filter="todo" type="button" class="filter-btn flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-sm font-medium transition cursor-pointer">Todo</button>
+        <button data-filter="completed" type="button" class="filter-btn flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-sm font-medium transition cursor-pointer">Completed</button>
+      </div>
+      <div id="listCountLabel" class="text-xs font-medium text-slate-500 px-1">
+        Showing 25 topics
+      </div>
+    </section>
+
+    <!-- Topic Checklist -->
+    <main id="topicList" class="space-y-2.5" aria-label="DSA Topics Checklist">
+      <!-- Populated dynamically via JS -->
+    </main>
+
+    <!-- Footer with Reset Button -->
+    <footer class="mt-10 pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="text-xs text-slate-400">Progress is automatically saved in your browser's local storage.</p>
+      <button id="resetBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        Reset Progress
+      </button>
+    </footer>
+
+  </div>
+
+  <!-- Custom Reset Confirmation Modal (No native confirm/alert) -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-4" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full p-6">
+      <h2 id="resetModalTitle" class="text-lg font-semibold text-slate-900">Reset all progress?</h2>
+      <p class="text-sm text-slate-500 mt-2">This will clear your checked topics and restore the default state (Linked Lists marked complete).</p>
+      <div class="flex items-center justify-end gap-2.5 mt-6">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">Cancel</button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-white bg-rose-600 hover:bg-rose-500 transition cursor-pointer">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Storage key used to persist completed topic IDs in localStorage.
+     */
+    const STORAGE_KEY = "dsa-topic-tracker-v1";
+
+    /**
+     * Consolidated, deduplicated list of 25 unique DSA topics
+     * extracted from both screenshots.
+     */
+    const TOPICS = [
+      { id: "dp", name: "Dynamic Programming (DP)", meta: "55 TUF • 18 Sheet" },
+      { id: "graphs", name: "Graphs", meta: "46 TUF • 13 Sheet" },
+      { id: "trees", name: "Trees", meta: "39 TUF • 25 Sheet" },
+      { id: "arrays", name: "Arrays", meta: "33 TUF • 38 Sheet" },
+      { id: "linked-lists", name: "Linked Lists", meta: "30 TUF • 11/11 Sheet ✓", defaultDone: true },
+      { id: "binary-search", name: "Binary Search", meta: "29 TUF • 12 Sheet" },
+      { id: "stacks-queues", name: "Stacks & Queues", meta: "Includes Stack, Deque • 20 TUF • 13 Sheet" },
+      { id: "recursion", name: "Recursion", meta: "19 TUF • 7 Sheet" },
+      { id: "greedy", name: "Greedy", meta: "13 TUF • 5 Sheet" },
+      { id: "two-pointers-sliding-window", name: "Two Pointers & Sliding Window", meta: "13 TUF • 14 Sheet" },
+      { id: "bit-manipulation", name: "Bit Manipulation (Bitwise)", meta: "10 TUF • 3 Sheet" },
+      { id: "sorting", name: "Sorting", meta: "6 TUF" },
+      { id: "maths", name: "Maths", meta: "5 TUF • 16 Sheet" },
+      { id: "hash-map", name: "Hash Map", meta: "18 Sheet" },
+      { id: "string", name: "String", meta: "18 Sheet" },
+      { id: "heap", name: "Heap", meta: "6 Sheet" },
+      { id: "matrix", name: "Matrix", meta: "6 Sheet" },
+      { id: "trie", name: "Trie", meta: "3 Sheet" },
+      { id: "bst", name: "BST", meta: "1 Sheet" },
+      { id: "iterator", name: "Iterator", meta: "2 Sheet" },
+      { id: "set", name: "Set", meta: "2 Sheet" },
+      { id: "intervals", name: "Intervals", meta: "1 Sheet" },
+      { id: "kadanes-algorithm", name: "Kadane's Algorithm", meta: "1 Sheet" },
+      { id: "semaphore", name: "Semaphore", meta: "1 Sheet" },
+      { id: "uncategorized", name: "Uncategorized", meta: "21 Sheet" }
+    ];
+
+    /**
+     * Application state.
+     */
+    const state = {
+      completed: new Set(),
+      filter: "all"
+    };
+
+    /**
+     * Cached DOM elements.
+     */
+    const els = {
+      statTotal: document.getElementById("statTotal"),
+      statDone: document.getElementById("statDone"),
+      statRemaining: document.getElementById("statRemaining"),
+      progressText: document.getElementById("progressText"),
+      progressBar: document.getElementById("progressBar"),
+      headerBadge: document.getElementById("headerBadge"),
+      upNextCard: document.getElementById("upNextCard"),
+      upNextTitle: document.getElementById("upNextTitle"),
+      markUpNextBtn: document.getElementById("markUpNextBtn"),
+      filterBtns: document.querySelectorAll(".filter-btn"),
+      listCountLabel: document.getElementById("listCountLabel"),
+      topicList: document.getElementById("topicList"),
+      resetBtn: document.getElementById("resetBtn"),
+      resetModal: document.getElementById("resetModal"),
+      cancelResetBtn: document.getElementById("cancelResetBtn"),
+      confirmResetBtn: document.getElementById("confirmResetBtn")
+    };
+
+    /**
+     * Returns the default set of completed topic IDs (Linked Lists pre-checked).
+     */
+    function getDefaultCompleted() {
+      return new Set(TOPICS.filter((t) => t.defaultDone).map((t) => t.id));
+    }
+
+    /**
+     * Loads completed topics from localStorage, falling back to default state.
+     */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          state.completed = getDefaultCompleted();
+          saveState();
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          state.completed = new Set(parsed);
+        } else {
+          state.completed = getDefaultCompleted();
+        }
+      } catch (err) {
+        console.error("Failed to load progress from localStorage:", err);
+        state.completed = getDefaultCompleted();
+      }
+    }
+
+    /**
+     * Persists completed topics to localStorage.
+     */
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.completed]));
+      } catch (err) {
+        console.error("Failed to save progress to localStorage:", err);
+      }
+    }
+
+    /**
+     * Toggles completion state for a single topic ID.
+     */
+    function toggleTopic(id) {
+      if (state.completed.has(id)) {
+        state.completed.delete(id);
+      } else {
+        state.completed.add(id);
+      }
+      saveState();
+      render();
+    }
+
+    /**
+     * Updates the summary stats, progress bar, and "Up Next" card.
+     */
+    function renderSummary() {
+      const total = TOPICS.length;
+      const done = state.completed.size;
+      const remaining = Math.max(total - done, 0);
+      const percent = Math.round((done / Math.max(total, 1)) * 100);
+
+      els.statTotal.textContent = total;
+      els.statDone.textContent = done;
+      els.statRemaining.textContent = remaining;
+      els.progressText.textContent = `${percent}%`;
+      els.progressBar.style.width = `${percent}%`;
+      els.headerBadge.textContent = `${percent}% Done`;
+
+      // Determine the first unchecked topic for "Up Next"
+      const nextTopic = TOPICS.find((t) => !state.completed.has(t.id));
+      if (nextTopic) {
+        els.upNextTitle.textContent = nextTopic.name;
+        els.markUpNextBtn.classList.remove("hidden");
+        els.markUpNextBtn.onclick = () => toggleTopic(nextTopic.id);
+      } else {
+        els.upNextTitle.textContent = "All 25 topics completed! 🎉";
+        els.markUpNextBtn.classList.add("hidden");
+        els.markUpNextBtn.onclick = null;
+      }
+    }
+
+    /**
+     * Updates active filter button styling.
+     */
+    function renderFilters() {
+      els.filterBtns.forEach((btn) => {
+        const isActive = btn.dataset.filter === state.filter;
+        btn.className = isActive
+          ? "filter-btn flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-sm font-semibold bg-slate-900 text-white shadow-xs transition cursor-pointer"
+          : "filter-btn flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition cursor-pointer";
+      });
+    }
+
+    /**
+     * Renders the filtered list of topics with large checkboxes.
+     */
+    function renderList() {
+      const filtered = TOPICS.filter((topic) => {
+        const isDone = state.completed.has(topic.id);
+        if (state.filter === "todo") return !isDone;
+        if (state.filter === "completed") return isDone;
+        return true;
+      });
+
+      els.listCountLabel.textContent = `Showing ${filtered.length} topic${filtered.length === 1 ? "" : "s"}`;
+      els.topicList.innerHTML = "";
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center";
+        empty.innerHTML = `
+          <p class="text-sm font-medium text-slate-600">No topics in this filter.</p>
+          <p class="text-xs text-slate-400 mt-1">Switch to "All" to see your complete DSA checklist.</p>
+        `;
+        els.topicList.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach((topic) => {
+        const isDone = state.completed.has(topic.id);
+        const index = TOPICS.indexOf(topic) + 1;
+
+        const label = document.createElement("label");
+        label.className = isDone
+          ? "group flex items-center gap-4 p-4 rounded-2xl border border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50/70 transition cursor-pointer select-none"
+          : "group flex items-center gap-4 p-4 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 hover:shadow-xs transition cursor-pointer select-none";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = isDone;
+        checkbox.className = "topic-checkbox sr-only";
+        checkbox.addEventListener("change", () => toggleTopic(topic.id));
+
+        const checkboxUI = document.createElement("span");
+        checkboxUI.className = "checkbox-ui flex-shrink-0 w-7 h-7 rounded-lg border-2 border-slate-300 bg-white flex items-center justify-center transition";
+        checkboxUI.innerHTML = `
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        `;
+
+        const textWrap = document.createElement("div");
+        textWrap.className = "flex-1 min-w-0";
+        textWrap.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-medium text-slate-400 tabular-nums w-5">${String(index).padStart(2, "0")}</span>
+            <span class="text-sm sm:text-base font-semibold truncate ${isDone ? "text-emerald-900 line-through decoration-emerald-400/80" : "text-slate-900"}">
+              ${topic.name}
+            </span>
+          </div>
+          <div class="pl-7 mt-0.5 text-xs ${isDone ? "text-emerald-700/75" : "text-slate-500"}">
+            ${topic.meta}
+          </div>
+        `;
+
+        const statusPill = document.createElement("span");
+        statusPill.className = isDone
+          ? "hidden sm:inline-flex flex-shrink-0 items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700"
+          : "hidden sm:inline-flex flex-shrink-0 items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500 group-hover:bg-slate-200/70 transition";
+        statusPill.textContent = isDone ? "Completed" : "Todo";
+
+        label.append(checkbox, checkboxUI, textWrap, statusPill);
+        els.topicList.appendChild(label);
+      });
+    }
+
+    /**
+     * Master render function.
+     */
+    function render() {
+      renderSummary();
+      renderFilters();
+      renderList();
+    }
+
+    /**
+     * Opens / closes the custom reset confirmation modal.
+     */
+    function toggleResetModal(show) {
+      if (show) {
+        els.resetModal.classList.remove("hidden");
+        els.resetModal.classList.add("flex");
+      } else {
+        els.resetModal.classList.add("hidden");
+        els.resetModal.classList.remove("flex");
+      }
+    }
+
+    /**
+     * Binds all event listeners.
+     */
+    function bindEvents() {
+      els.filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filter = btn.dataset.filter;
+          render();
+        });
+      });
+
+      els.resetBtn.addEventListener("click", () => toggleResetModal(true));
+      els.cancelResetBtn.addEventListener("click", () => toggleResetModal(false));
+      els.confirmResetBtn.addEventListener("click", () => {
+        state.completed = getDefaultCompleted();
+        saveState();
+        toggleResetModal(false);
+        render();
+      });
+
+      els.resetModal.addEventListener("click", (e) => {
+        if (e.target === els.resetModal) toggleResetModal(false);
+      });
+    }
+
+    // Initialize application
+    loadState();
+    bindEvents();
+    render();
+  </script>
+</body>
+</html>

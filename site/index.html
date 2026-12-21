@@ -5,6 +5,154 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>LeetCode DSA Practice</title>
     <link rel="stylesheet" href="./styles.css" />
+<style>
+  /* Minimal, neutral styles for the DSA Topic Checklist view */
+  .cl-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 12px;
+    background: transparent;
+  }
+  .cl-summary-stats {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .cl-stat span {
+    display: block;
+    font-size: 0.75rem;
+    opacity: 0.65;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .cl-stat strong {
+    font-size: 1.25rem;
+  }
+  .cl-progress-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.2);
+    overflow: hidden;
+    margin-top: 0.75rem;
+  }
+  .cl-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #334155;
+    transition: width 0.2s ease;
+  }
+  .cl-up-next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.9rem 1.2rem;
+    margin-bottom: 1.25rem;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(148, 163, 184, 0.06);
+  }
+  .cl-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .cl-filters {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .cl-filter-btn {
+    padding: 0.45rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.875rem;
+  }
+  .cl-filter-btn.is-active {
+    background: #334155;
+    border-color: #334155;
+    color: #fff;
+  }
+  .cl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.75rem;
+  }
+  .cl-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: transparent;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+    user-select: none;
+  }
+  .cl-card:hover {
+    border-color: rgba(148, 163, 184, 0.55);
+  }
+  .cl-card.is-done {
+    background: rgba(148, 163, 184, 0.08);
+    border-color: rgba(148, 163, 184, 0.35);
+  }
+  .cl-card.is-done .cl-topic-name {
+    text-decoration: line-through;
+    opacity: 0.6;
+  }
+  .cl-card input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    accent-color: #334155;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .cl-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    width: 100%;
+  }
+  .cl-topic-name {
+    font-weight: 600;
+  }
+  .cl-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+  }
+  .cl-badge {
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(148, 163, 184, 0.08);
+    color: inherit;
+    font-weight: 500;
+  }
+  .cl-badge.total {
+    font-weight: 600;
+    background: rgba(148, 163, 184, 0.16);
+  }
+</style>
+
   </head>
   <body>
     <div class="app-shell">
@@ -23,6 +171,9 @@
           </button>
           <button class="nav-tab" data-view="topics" type="button">
             <span>Topics</span>
+          </button>
+          <button class="nav-tab" data-view="checklist" type="button">
+            <span>Checklist</span>
           </button>
           <button class="nav-tab" data-view="review" type="button">
             <span>Review</span>
@@ -151,6 +302,56 @@
           <div class="topic-grid" id="topicGrid"></div>
         </section>
 
+        <section class="view" id="checklistView">
+          <div class="panel-heading">
+            <h2>Topic Checklist</h2>
+            <span id="clHeaderCount">0 topics</span>
+          </div>
+
+          <div class="cl-summary">
+            <div class="cl-summary-stats">
+              <div class="cl-stat">
+                <span>Total</span>
+                <strong id="clTotal">0</strong>
+              </div>
+              <div class="cl-stat">
+                <span>Completed</span>
+                <strong id="clDone">0</strong>
+              </div>
+              <div class="cl-stat">
+                <span>Remaining</span>
+                <strong id="clLeft">0</strong>
+              </div>
+              <div class="cl-stat">
+                <span>Progress</span>
+                <strong id="clPercent">0%</strong>
+              </div>
+            </div>
+            <div class="cl-progress-track">
+              <div class="cl-progress-fill" id="clProgressBar"></div>
+            </div>
+          </div>
+
+          <div class="cl-up-next" id="clUpNextBox">
+            <div>
+              <small style="opacity: 0.75; text-transform: uppercase; letter-spacing: 0.04em;">Up Next</small>
+              <div><strong id="clUpNextName">-</strong></div>
+            </div>
+            <button class="primary-action" id="clMarkNextBtn" type="button">Mark Done</button>
+          </div>
+
+          <div class="cl-toolbar">
+            <div class="cl-filters">
+              <button class="cl-filter-btn is-active" data-cl-filter="all" type="button">All</button>
+              <button class="cl-filter-btn" data-cl-filter="todo" type="button">Todo</button>
+              <button class="cl-filter-btn" data-cl-filter="done" type="button">Completed</button>
+            </div>
+            <button class="secondary-action" id="clResetBtn" type="button">Reset Checklist</button>
+          </div>
+
+          <div class="cl-grid" id="clGrid"></div>
+        </section>
+
         <section class="view" id="reviewView">
           <div class="panel-heading">
             <h2>Needs Topic Review</h2>
@@ -175,5 +376,160 @@
 
     <script src="./data.js"></script>
     <script src="./app.js"></script>
+    <script>
+      (function () {
+        const CL_KEY = "dsa-topic-checklist-v1";
+        const TOPICS = [
+          { name: "Arrays", striver: 33, lc: 38 },
+          { name: "Matrix", striver: 0, lc: 6 },
+          { name: "Strings", striver: 0, lc: 18 },
+          { name: "Hash Map", striver: 0, lc: 18 },
+          { name: "Set", striver: 0, lc: 2 },
+          { name: "Two Pointers & Sliding Window", striver: 13, lc: 14 },
+          { name: "Binary Search", striver: 29, lc: 12 },
+          { name: "Sorting", striver: 6, lc: 0 },
+          { name: "Linked Lists", striver: 30, lc: 11 },
+          { name: "Stacks & Queues", striver: 20, lc: 12 },
+          { name: "Deque", striver: 0, lc: 1 },
+          { name: "Recursion", striver: 19, lc: 7 },
+          { name: "Greedy", striver: 13, lc: 5 },
+          { name: "Intervals", striver: 0, lc: 1 },
+          { name: "Kadane's Algorithm", striver: 0, lc: 1 },
+          { name: "Bit Manipulation", striver: 10, lc: 3 },
+          { name: "Maths", striver: 5, lc: 16 },
+          { name: "Trees", striver: 39, lc: 25 },
+          { name: "BST", striver: 0, lc: 1 },
+          { name: "Heap", striver: 0, lc: 6 },
+          { name: "Trie", striver: 0, lc: 3 },
+          { name: "Graphs", striver: 46, lc: 13 },
+          { name: "Dynamic Programming", striver: 55, lc: 18 },
+          { name: "Iterator", striver: 0, lc: 2 },
+          { name: "Semaphore", striver: 0, lc: 1 }
+        ];
+
+        const clNavBtn = document.querySelector('.nav-tab[data-view="checklist"]');
+        const clView = document.querySelector("#checklistView");
+        const allTabs = document.querySelectorAll(".nav-tab[data-view]");
+        const allViews = document.querySelectorAll("main .view");
+
+        let filter = "all";
+        let doneSet;
+        try {
+          const saved = JSON.parse(localStorage.getItem(CL_KEY));
+          doneSet = new Set(Array.isArray(saved) ? saved : ["Linked Lists"]);
+        } catch {
+          doneSet = new Set(["Linked Lists"]);
+        }
+
+        function save() {
+          localStorage.setItem(CL_KEY, JSON.stringify([...doneSet]));
+        }
+
+        function renderChecklist() {
+          const total = TOPICS.length;
+          const done = doneSet.size;
+          const left = total - done;
+          const pct = Math.round((done / total) * 100);
+
+          const totalStriver = TOPICS.reduce((acc, t) => acc + t.striver, 0);
+          const totalLC = TOPICS.reduce((acc, t) => acc + t.lc, 0);
+
+          document.getElementById("clHeaderCount").textContent =
+            `${total} topics · Striver: ${totalStriver} · LC: ${totalLC}`;
+          document.getElementById("clTotal").textContent = total;
+          document.getElementById("clDone").textContent = done;
+          document.getElementById("clLeft").textContent = left;
+          document.getElementById("clPercent").textContent = `${pct}%`;
+          document.getElementById("clProgressBar").style.width = `${pct}%`;
+
+          const nextTopic = TOPICS.find((t) => !doneSet.has(t.name));
+          const upNextName = document.getElementById("clUpNextName");
+          const markNextBtn = document.getElementById("clMarkNextBtn");
+          if (nextTopic) {
+            const totalQ = nextTopic.striver + nextTopic.lc;
+            upNextName.textContent = `${nextTopic.name} (${totalQ} Qs)`;
+            markNextBtn.style.display = "inline-flex";
+            markNextBtn.onclick = () => {
+              doneSet.add(nextTopic.name);
+              save();
+              renderChecklist();
+            };
+          } else {
+            upNextName.textContent = "All topics completed!";
+            markNextBtn.style.display = "none";
+          }
+
+          const grid = document.getElementById("clGrid");
+          grid.innerHTML = "";
+
+          TOPICS.filter((topic) => {
+            if (filter === "todo") return !doneSet.has(topic.name);
+            if (filter === "done") return doneSet.has(topic.name);
+            return true;
+          }).forEach((topic) => {
+            const label = document.createElement("label");
+            label.className = "cl-card" + (doneSet.has(topic.name) ? " is-done" : "");
+
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.checked = doneSet.has(topic.name);
+            cb.addEventListener("change", () => {
+              cb.checked ? doneSet.add(topic.name) : doneSet.delete(topic.name);
+              save();
+              renderChecklist();
+            });
+
+            const body = document.createElement("div");
+            body.className = "cl-card-body";
+
+            const title = document.createElement("span");
+            title.className = "cl-topic-name";
+            title.textContent = topic.name;
+
+            const badges = document.createElement("div");
+            badges.className = "cl-badges";
+            badges.innerHTML = `
+              <span class="cl-badge striver">Striver: ${topic.striver}</span>
+              <span class="cl-badge lc">LC: ${topic.lc}</span>
+              <span class="cl-badge total">Total: ${topic.striver + topic.lc}</span>
+            `;
+
+            body.append(title, badges);
+            label.append(cb, body);
+            grid.append(label);
+          });
+        }
+
+        allTabs.forEach((tab) => {
+          tab.addEventListener("click", () => {
+            if (tab.dataset.view === "checklist") {
+              allTabs.forEach((t) => t.classList.toggle("is-active", t === clNavBtn));
+              allViews.forEach((v) => v.classList.toggle("is-active", v === clView));
+            } else {
+              clNavBtn.classList.remove("is-active");
+              clView.classList.remove("is-active");
+            }
+          });
+        });
+
+        document.querySelectorAll("[data-cl-filter]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            filter = btn.dataset.clFilter;
+            document.querySelectorAll("[data-cl-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
+            renderChecklist();
+          });
+        });
+
+        document.getElementById("clResetBtn").addEventListener("click", () => {
+          if (confirm("Reset all topic checklist progress?")) {
+            doneSet.clear();
+            save();
+            renderChecklist();
+          }
+        });
+
+        renderChecklist();
+      })();
+    </script>
   </body>
 </html>
